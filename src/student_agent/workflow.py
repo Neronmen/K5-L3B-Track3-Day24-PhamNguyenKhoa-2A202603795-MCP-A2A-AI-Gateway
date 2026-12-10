@@ -415,8 +415,10 @@ def verifier(ctx: CaseContext, finding: Finding) -> tuple[Finding, str]:
         problems.append("ACTION_REQUIRED_WITHOUT_ACTION")
     if finding.primary_issue == "insufficient_evidence" and (total > 0 or finding.confidence > 0.5):
         problems.append("INSUFFICIENT_WITH_REFUND_OR_HIGH_CONFIDENCE")
-    if not ctx.cited or any(ref not in ctx.received for ref in ctx.cited):
+    if any(ref not in ctx.received for ref in ctx.cited):
         problems.append("CITED_REF_NOT_FROM_THIS_CASE")
+    if not ctx.cited and finding.primary_issue != "insufficient_evidence":
+        problems.append("CONCLUSION_WITHOUT_EVIDENCE")
     if not 0 <= finding.confidence <= 1:
         problems.append("CONFIDENCE_OUT_OF_RANGE")
     seller_parties = {p["party_id"] for p in finding.parties if p["party_type"] == "seller"}
